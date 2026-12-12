@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHAD X SYED 77 STORE</title>
+<link rel="icon" href="https://i.ibb.co/pBq0Yjc7/398799b953ba.jpg">
+<style>
+:root{--c:#00e5ff;--p:#ff2bd6;--bg:#07070d;--card:#11121c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden}
+#bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--p);opacity:.5;animation:up linear infinite}
+.tag{position:absolute;color:var(--c);opacity:.3;font-weight:700;animation:up linear infinite}
+@keyframes up{from{transform:translateY(110vh)}to{transform:translateY(-10vh)}}
+#intro{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99}
+#intro h1{font-size:26px;color:var(--c);text-shadow:0 0 15px var(--c);margin:30px 0 20px;text-align:center;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+button{background:linear-gradient(90deg,var(--c),var(--p));border:0;color:#000;font-weight:700;padding:12px 18px;border-radius:10px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.94)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #2a2d45;background:#0c0d16;color:#fff}
+header{display:flex;flex-direction:column;gap:10px;padding:12px 16px;background:rgba(0,0,0,.6);border-bottom:1px solid #222;position:sticky;top:0;z-index:5}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+header h2{margin:0;font-size:17px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:38px;height:38px;border-radius:50%;flex-shrink:0;object-fit:cover}
+.hbtns{display:flex;gap:8px;flex-shrink:0}
+.hbtns button{padding:9px 12px;font-size:14px;white-space:nowrap}
+.balrow{font-size:16px}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+.box{background:var(--card);border:1px solid #22253a;border-radius:16px;padding:20px;max-width:380px;margin:40px auto;box-shadow:0 0 25px rgba(0,229,255,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;padding:14px;border:1px solid #22253a;transition:transform .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 0 20px var(--p)}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+.price{color:var(--c);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.modal .box{margin:0;animation:pop .4s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.hidden{display:none!important}
+.bal{color:var(--p);font-weight:700}
+.small{font-size:13px;opacity:.7}
+.maint{text-align:center;padding:40px;color:var(--p);font-size:20px}
+.link{color:var(--c);cursor:pointer;text-decoration:underline}
+</style></head>
+<body>
+<div id="bgfx"></div>
+
+<div id="intro">
+  <img src="https://i.ibb.co/pBq0Yjc7/398799b953ba.jpg" style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 25px var(--c)">
+  <h1>AHAD X SYED STORE</h1>
+</div>
+
+<div id="authView" class="hidden">
+  <div class="box">
+    <h2 style="color:var(--c);text-align:center">AHAD X SYED 77 STORE</h2>
+    <input id="em" type="email" placeholder="Email">
+    <input id="pw" type="password" placeholder="Password">
+    <input id="pw2" type="password" placeholder="Confirm password" class="hidden">
+    <div class="small">Human check: <span id="capq"></span></div>
+    <input id="cin" type="number" placeholder="Answer">
+    <button style="width:100%" id="authBtn" onclick="doAuth()">Login</button>
+    <p class="small" style="text-align:center">
+      <span id="toggle" class="link" onclick="toggleMode()">No account? Sign up</span>
+    </p>
+  </div>
+</div>
+
+<div id="shopView" class="hidden">
+  <header>
+    <div class="hrow">
+      <div class="brand"><img class="logo" src="https://i.ibb.co/pBq0Yjc7/398799b953ba.jpg"><h2>AHAD X SYED 77 STORE</h2></div>
+    </div>
+    <div class="hrow balrow">
+      <div>Balance: <span class="bal" id="bal">$0</span></div>
+      <div class="hbtns">
+        <button onclick="show('fundModal')">+ Add Funds</button>
+        <button onclick="logout()" style="background:#333;color:#fff">Logout</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <input id="search" placeholder="Search products..." oninput="render()">
+    <div id="maintMsg" class="maint hidden">🛠 Store is under maintenance. Please come back soon.</div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div class="modal" id="fundModal"><div class="box">
+  <h2 style="color:var(--c)">Add Funds</h2>
+  <select id="fmethod"><option>JazzCash</option><option>Easypaisa</option></select>
+  <div class="small">Send payment to: <b>YOUR_NUMBER_HERE</b> (edit in index.html)</div>
+  <input id="famt" type="number" placeholder="Amount ($)">
+  <input id="ftx" placeholder="Transaction ID">
+  <button onclick="addFunds()">Submit for Approval</button>
+  <button onclick="hide('fundModal')" style="background:#333;color:#fff">Close</button>
+</div></div>
+
+<div class="modal" id="winModal"><div class="box" style="text-align:center">
+  <h2 style="color:var(--p)">🎉 CONGRATULATIONS!</h2>
+  <p id="winName"></p>
+  <div id="winBody"></div>
+  <button onclick="hide('winModal')">Close</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+/* PASTE YOUR FIREBASE CONFIG HERE */
+const firebaseConfig = {
+  apiKey:"AIzaSyBJ-TkVgQR3KjiNBfg8qlMSV7PocrQh-fY",
+  authDomain:"ahad-x-syed-store.firebaseapp.com",
+  databaseURL:"https://ahad-x-syed-store-default-rtdb.firebaseio.com",
+  projectId:"ahad-x-syed-store",
+  storageBucket:"ahad-x-syed-store.firebasestorage.app",
+  messagingSenderId:"515435528334",
+  appId:"1:515435528334:android:055e31b782bdac0e8609df"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.add('on'), hide=id=>$(id).classList.remove('on');
+let me=null, cap=0, mode='login', projects={}, maint=false, balance=0;
+
+// Floating dots and hashtags
+for(let i=0;i<40;i++){
+  const d=document.createElement('div');
+  d.className=Math.random()<.5?'dot':'tag';
+  if(d.className==='tag') d.textContent='#';
+  d.style.left=Math.random()*100+'%';
+  d.style.animationDuration=(6+Math.random()*10)+'s';
+  d.style.animationDelay=(-Math.random()*10)+'s';
+  $('bgfx').appendChild(d);
+}
+
+function enter(){
+  if($('intro').style.display==='none') return;
+  $('intro').style.display='none';
+}
+// Auto intro: loud voice, then the store opens by itself
+try{
+  const u=new SpeechSynthesisUtterance('Ahad X Syed Store');
+  u.volume=1; u.rate=.9; u.pitch=.8;
+  speechSynthesis.speak(u);
+}catch(e){}
+setTimeout(enter,3500);
+// If the browser blocked the voice, the first tap plays it and opens the store
+document.addEventListener('click',function once(){
+  try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance('Ahad X Syed Store');u.volume=1;u.rate=.9;u.pitch=.8;speechSynthesis.speak(u);}}catch(e){}
+  document.removeEventListener('click',once);
+},{once:true});
+
+function newCap(){
+  const a=1+Math.floor(Math.random()*9), b=1+Math.floor(Math.random()*9);
+  cap=a+b; $('capq').textContent=`${a} + ${b} = ?`;
+}
+function toggleMode(){
+  mode=mode==='login'?'signup':'login';
+  $('pw2').classList.toggle('hidden',mode==='login');
+  $('authBtn').textContent=mode==='login'?'Login':'Sign Up';
+  $('toggle').textContent=mode==='login'?'No account? Sign up':'Have an account? Login';
+  newCap();
+}
+function doAuth(){
+  if(+$('cin').value!==cap){alert('Wrong human check');newCap();return;}
+  const email=$('em').value.trim(), pw=$('pw').value;
+  if(mode==='login'){
+    auth.signInWithEmailAndPassword(email,pw).catch(e=>alert(e.message));
+  }else{
+    if(pw!==$('pw2').value){alert('Passwords do not match');return;}
+    auth.createUserWithEmailAndPassword(email,pw)
+      .then(c=>db.ref('users/'+c.user.uid).set({email,balance:0}))
+      .catch(e=>alert(e.message));
+  }
+}
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(u=>{
+  me=u;
+  $('authView').classList.toggle('hidden',!!u);
+  $('shopView').classList.toggle('hidden',!u);
+  if(u){
+    db.ref('users/'+u.uid+'/balance').on('value',s=>{
+      balance=s.val()||0; $('bal').textContent='$'+balance;
+    });
+  }else newCap();
+});
+
+db.ref('projects').on('value',s=>{projects=s.val()||{};render();});
+db.ref('settings/maintenance').on('value',s=>{
+  maint=!!s.val();
+  $('maintMsg').classList.toggle('hidden',!maint);
+  $('grid').classList.toggle('hidden',maint);
+});
+
+function render(){
+  const q=$('search').value.toLowerCase();
+  $('grid').innerHTML='';
+  Object.entries(projects).reverse().forEach(([id,p])=>{
+    if(q && !p.title.toLowerCase().includes(q)) return;
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`${p.photo?`<img src="${p.photo}">`:''}
+      <h3>${esc(p.title)}</h3><p class="small">${esc(p.desc||'')}</p>
+      <p class="price">$${p.price}</p>
+      <button style="width:100%" onclick="buy('${id}')">Buy Now</button>`;
+    $('grid').appendChild(c);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function buy(id){
+  if(maint) return alert('Store is under maintenance');
+  const p=projects[id];
+  if(!p) return;
+  if(balance<p.price) return alert('Not enough balance. Please add funds first.');
+  db.ref('users/'+me.uid+'/balance').transaction(cur=>{
+    if((cur||0)>=p.price) return cur-p.price;
+    return;
+  }).then(res=>{
+    if(!res.committed) return alert('Purchase failed, try again');
+    db.ref('purchases/'+me.uid+'/'+id).set({title:p.title,at:Date.now(),link:p.link||'',download:p.download||'',key:p.key||'',password:p.password||'',telegram:p.telegram||''});
+    let body='';
+    if(p.link) body+=`<p><a class="link" href="${esc(p.link)}" target="_blank">Open Website</a></p>`;
+    if(p.download) body+=`<p><a class="link" href="${esc(p.download)}" target="_blank">Download Panel</a></p>`;
+    if(p.key) body+=`<p>Key: <b>${esc(p.key)}</b></p>`;
+    if(p.password) body+=`<p>Password: <b>${esc(p.password)}</b></p>`;
+    if(p.telegram) body+=`<p><a class="link" href="${esc(p.telegram)}" target="_blank">Join Telegram</a></p>`;
+    $('winName').textContent=p.title;
+    $('winBody').innerHTML=body;
+    show('winModal');
+  });
+}
+
+function addFunds(){
+  const amount=+$('famt').value, txid=$('ftx').value.trim();
+  if(amount<=0||!txid) return alert('Enter amount and transaction ID');
+  db.ref('funds').push({uid:me.uid,email:me.email,amount,method:$('fmethod').value,txid,status:'pending',at:Date.now()})
+    .then(()=>{alert('Submitted! Admin will approve your payment shortly.');hide('fundModal');$('famt').value='';$('ftx').value='';});
+}
+
+newCap();
+</script>
+</body></html>
